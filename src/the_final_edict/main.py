@@ -1,6 +1,7 @@
 
 import pygame
 
+from the_final_edict.config import colors
 from the_final_edict.core.scene_manager import SceneManager
 from the_final_edict.scenes.developer_splash import DeveloperSplash
 from the_final_edict.scenes.game_splash import GameSplash
@@ -14,6 +15,7 @@ def main() -> None:
     try:
         screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("The Final Edict")
+        screen.fill(colors.BLACK)
 
         clock = pygame.time.Clock()
 

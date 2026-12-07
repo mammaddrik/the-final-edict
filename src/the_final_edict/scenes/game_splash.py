@@ -31,13 +31,25 @@ class GameSplash(BaseScene):
         self.title = self.title_font.render(
             "The Final Edict",
             True,
-            colors.WHITE,
+            colors.FADED_SILVER,
         )
 
         self.prompt = self.prompt_font.render(
             "PRESS ANY BUTTON",
             True,
-            colors.WHITE,
+            colors.OLD_PARCHMENT,
+        )
+
+        self.title_shadow = self.title_font.render(
+            "The Final Edict",
+            True,
+            colors.BLACK,
+        )
+
+        self.prompt_shadow = self.prompt_font.render(
+            "PRESS ANY BUTTON",
+            True,
+            colors.BLACK,
         )
 
         center_x = screen.get_width() // 2
@@ -50,6 +62,8 @@ class GameSplash(BaseScene):
         self.prompt_rect = self.prompt.get_rect(
             center=(center_x, center_y + 250)
         )
+
+        self.shadow_offset = 3
 
         self.fade_duration = 1.5
         self.elapsed = 0.0
@@ -108,6 +122,25 @@ class GameSplash(BaseScene):
 
         self.title.set_alpha(self.alpha)
         self.prompt.set_alpha(self.alpha)
+
+        self.title_shadow.set_alpha(self.alpha)
+        self.prompt_shadow.set_alpha(self.alpha)
+
+        self.screen.blit(
+            self.title_shadow,
+            self.title_rect.move(
+                self.shadow_offset,
+                self.shadow_offset,
+            ),
+        )
+
+        self.screen.blit(
+            self.prompt_shadow,
+            self.prompt_rect.move(
+                self.shadow_offset,
+                self.shadow_offset,
+            ),
+        )
 
         self.screen.blit(self.title, self.title_rect)
         self.screen.blit(self.prompt, self.prompt_rect)

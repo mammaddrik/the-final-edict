@@ -23,12 +23,20 @@ class MainMenu(BaseScene):
         self.title = self.font.render(
             "Main Menu",
             True,
-            colors.WHITE,
+            colors.FADED_SILVER,
+        )
+
+        self.title_shadow = self.font.render(
+            "Main Menu",
+            True,
+            colors.BLACK,
         )
 
         self.title_rect = self.title.get_rect(
             center=screen.get_rect().center
         )
+
+        self.shadow_offset = 3
 
         self.fade_duration = 1.5
         self.elapsed = 0.0
@@ -52,4 +60,14 @@ class MainMenu(BaseScene):
         self.screen.blit(self.background, (0, 0))
 
         self.title.set_alpha(self.alpha)
+        self.title_shadow.set_alpha(self.alpha)
+
+        self.screen.blit(
+            self.title_shadow,
+            self.title_rect.move(
+                self.shadow_offset,
+                self.shadow_offset,
+            ),
+        )
+
         self.screen.blit(self.title, self.title_rect)
