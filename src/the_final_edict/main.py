@@ -1,6 +1,9 @@
 
 import pygame
 
+from the_final_edict.config import colors
+
+
 def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((1280, 720))
@@ -14,7 +17,7 @@ def main() -> None:
             if event.type == pygame.QUIT:
                 running = False
 
-        screen.fill((24, 24, 24))
+        screen.fill(colors.BACKGROUND_COLOR)
 
         pygame.display.flip()
         clock.tick(60)
