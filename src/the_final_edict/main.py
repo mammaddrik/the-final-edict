@@ -17,7 +17,9 @@ def main() -> None:
 
         clock = pygame.time.Clock()
 
-        scene_manager = SceneManager(PygameSplash(screen))
+        scene_manager = SceneManager(
+            DeveloperSplash(screen)
+        )
 
         running = True
 
@@ -38,14 +40,23 @@ def main() -> None:
             if scene_manager.current_scene.finished:
                 current_scene = scene_manager.current_scene
 
-                if isinstance(current_scene, PygameSplash):
-                    scene_manager.change_scene(DeveloperSplash(screen))
+                if isinstance(current_scene, DeveloperSplash):
+                    scene_manager.change_scene(
+                        PygameSplash(screen)
+                    )
 
-                elif isinstance(current_scene, DeveloperSplash):
-                    scene_manager.change_scene(GameSplash(screen))
+                elif isinstance(current_scene, PygameSplash):
+                    scene_manager.change_scene(
+                        GameSplash(screen)
+                    )
 
                 elif isinstance(current_scene, GameSplash):
-                    scene_manager.change_scene(MainMenu(screen))
+                    scene_manager.change_scene(
+                        MainMenu(
+                            screen,
+                            current_scene.background,
+                        )
+                    )
 
             scene_manager.render()
             pygame.display.flip()

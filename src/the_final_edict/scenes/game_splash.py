@@ -1,7 +1,7 @@
 
 import pygame
 
-from the_final_edict.config import colors
+from the_final_edict.config import assets, colors
 from the_final_edict.scenes.base_scene import BaseScene
 
 
@@ -9,8 +9,24 @@ class GameSplash(BaseScene):
     def __init__(self, screen: pygame.Surface) -> None:
         super().__init__(screen)
 
-        self.title_font = pygame.font.Font(None, 80)
-        self.prompt_font = pygame.font.Font(None, 36)
+        background = pygame.image.load(
+            assets.MAIN_BACKGROUND
+        ).convert()
+
+        self.background = pygame.transform.smoothscale(
+            background,
+            screen.get_size(),
+        )
+
+        self.title_font = pygame.font.Font(
+            assets.PIXELWARDEN_FONT,
+            80,
+        )
+
+        self.prompt_font = pygame.font.Font(
+            assets.PIXELWARDEN_FONT,
+            24,
+        )
 
         self.title = self.title_font.render(
             "The Final Edict",
@@ -28,16 +44,18 @@ class GameSplash(BaseScene):
         center_y = screen.get_height() // 2
 
         self.title_rect = self.title.get_rect(
-            center=(center_x, center_y - 35)
+            center=(center_x, center_y + 20)
         )
 
         self.prompt_rect = self.prompt.get_rect(
-            center=(center_x, center_y + 45)
+            center=(center_x, center_y + 250)
         )
 
         self.fade_duration = 1.5
         self.elapsed = 0.0
         self.alpha = 0
+
+        self.background_alpha = 0
 
         self.waiting_for_input = False
         self.fading_in = True
@@ -56,8 +74,13 @@ class GameSplash(BaseScene):
         if self.fading_in:
             self.elapsed += delta_time
 
-            progress = min(self.elapsed / self.fade_duration, 1.0)
+            progress = min(
+                self.elapsed / self.fade_duration,
+                1.0,
+            )
+
             self.alpha = round(progress * 255)
+            self.background_alpha = self.alpha
 
             if progress >= 1.0:
                 self.fading_in = False
@@ -67,14 +90,21 @@ class GameSplash(BaseScene):
         elif self.fading_out:
             self.elapsed += delta_time
 
-            progress = min(self.elapsed / self.fade_duration, 1.0)
+            progress = min(
+                self.elapsed / self.fade_duration,
+                1.0,
+            )
+
             self.alpha = round((1.0 - progress) * 255)
 
             if progress >= 1.0:
                 self.finished = True
 
     def render(self) -> None:
-        self.screen.fill(colors.BACKGROUND_COLOR)
+        self.screen.fill(colors.BLACK)
+
+        self.background.set_alpha(self.background_alpha)
+        self.screen.blit(self.background, (0, 0))
 
         self.title.set_alpha(self.alpha)
         self.prompt.set_alpha(self.alpha)

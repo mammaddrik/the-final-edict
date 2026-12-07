@@ -1,0 +1,22 @@
+
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+ASSETS_DIR = PROJECT_ROOT / "assets"
+
+FONTS_DIR = ASSETS_DIR / "fonts"
+IMAGES_DIR = ASSETS_DIR / "images"
+SPLASH_IMAGES_DIR = IMAGES_DIR / "splash"
+
+
+# Fonts
+PIXELWARDEN_FONT = FONTS_DIR / "pixelwarden.medium.ttf"
+
+
+# Images
+MAIN_BACKGROUND = IMAGES_DIR / "Moonlit Battlefield Valley.png"
+
+GITHUB_LOGO = SPLASH_IMAGES_DIR / "GitHub-Logo.png"
+PYGAME_LOGO = SPLASH_IMAGES_DIR / "Pygame_logo.png"

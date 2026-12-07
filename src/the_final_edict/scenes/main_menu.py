@@ -1,15 +1,24 @@
 
 import pygame
 
-from the_final_edict.config import colors
+from the_final_edict.config import assets, colors
 from the_final_edict.scenes.base_scene import BaseScene
 
 
 class MainMenu(BaseScene):
-    def __init__(self, screen: pygame.Surface) -> None:
+    def __init__(
+        self,
+        screen: pygame.Surface,
+        background: pygame.Surface,
+    ) -> None:
         super().__init__(screen)
 
-        self.font = pygame.font.Font(None, 72)
+        self.background = background
+
+        self.font = pygame.font.Font(
+            assets.PIXELWARDEN_FONT,
+            72,
+        )
 
         self.title = self.font.render(
             "Main Menu",
@@ -40,7 +49,7 @@ class MainMenu(BaseScene):
             self.alpha = round(progress * 255)
 
     def render(self) -> None:
-        self.screen.fill(colors.BACKGROUND_COLOR)
+        self.screen.blit(self.background, (0, 0))
 
         self.title.set_alpha(self.alpha)
         self.screen.blit(self.title, self.title_rect)
