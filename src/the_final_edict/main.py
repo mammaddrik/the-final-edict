@@ -11,45 +11,50 @@ from the_final_edict.scenes.pygame_splash import PygameSplash
 def main() -> None:
     pygame.init()
 
-    screen = pygame.display.set_mode((1280, 720))
-    pygame.display.set_caption("The Final Edict")
+    try:
+        screen = pygame.display.set_mode((1280, 720))
+        pygame.display.set_caption("The Final Edict")
 
-    clock = pygame.time.Clock()
+        clock = pygame.time.Clock()
 
-    scene_manager = SceneManager(PygameSplash(screen))
+        scene_manager = SceneManager(PygameSplash(screen))
 
-    running = True
+        running = True
 
-    while running:
-        delta_time = clock.tick(60) / 1000
+        while running:
+            delta_time = clock.tick(60) / 1000
 
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            else:
-                scene_manager.handle_event(event)
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+                else:
+                    scene_manager.handle_event(event)
 
-        if not running:
-            break
+            if not running:
+                break
 
-        scene_manager.update(delta_time)
+            scene_manager.update(delta_time)
 
-        if scene_manager.current_scene.finished:
-            current_scene = scene_manager.current_scene
+            if scene_manager.current_scene.finished:
+                current_scene = scene_manager.current_scene
 
-            if isinstance(current_scene, PygameSplash):
-                scene_manager.change_scene(DeveloperSplash(screen))
+                if isinstance(current_scene, PygameSplash):
+                    scene_manager.change_scene(DeveloperSplash(screen))
 
-            elif isinstance(current_scene, DeveloperSplash):
-                scene_manager.change_scene(GameSplash(screen))
+                elif isinstance(current_scene, DeveloperSplash):
+                    scene_manager.change_scene(GameSplash(screen))
 
-            elif isinstance(current_scene, GameSplash):
-                scene_manager.change_scene(MainMenu(screen))
+                elif isinstance(current_scene, GameSplash):
+                    scene_manager.change_scene(MainMenu(screen))
 
-        scene_manager.render()
-        pygame.display.flip()
+            scene_manager.render()
+            pygame.display.flip()
 
-    pygame.quit()
+    except KeyboardInterrupt:
+        pass
+
+    finally:
+        pygame.quit()
 
 
 if __name__ == "__main__":
