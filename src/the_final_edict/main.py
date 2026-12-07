@@ -1,6 +1,10 @@
 
 import pygame
 
+from the_final_edict.core.scene_manager import SceneManager
+from the_final_edict.scenes.developer_splash import DeveloperSplash
+from the_final_edict.scenes.game_splash import GameSplash
+from the_final_edict.scenes.main_menu import MainMenu
 from the_final_edict.scenes.pygame_splash import PygameSplash
 
 
@@ -11,7 +15,8 @@ def main() -> None:
     pygame.display.set_caption("The Final Edict")
 
     clock = pygame.time.Clock()
-    splash = PygameSplash(screen)
+
+    scene_manager = SceneManager(PygameSplash(screen))
 
     running = True
 
@@ -22,11 +27,26 @@ def main() -> None:
             if event.type == pygame.QUIT:
                 running = False
             else:
-                splash.handle_event(event)
+                scene_manager.handle_event(event)
 
-        splash.update(delta_time)
-        splash.render()
+        if not running:
+            break
 
+        scene_manager.update(delta_time)
+
+        if scene_manager.current_scene.finished:
+            current_scene = scene_manager.current_scene
+
+            if isinstance(current_scene, PygameSplash):
+                scene_manager.change_scene(DeveloperSplash(screen))
+
+            elif isinstance(current_scene, DeveloperSplash):
+                scene_manager.change_scene(GameSplash(screen))
+
+            elif isinstance(current_scene, GameSplash):
+                scene_manager.change_scene(MainMenu(screen))
+
+        scene_manager.render()
         pygame.display.flip()
 
     pygame.quit()
