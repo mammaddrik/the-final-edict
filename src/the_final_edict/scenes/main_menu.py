@@ -17,33 +17,86 @@ class MainMenu(BaseScene):
 
         self.font = pygame.font.Font(
             assets.PIXELWARDEN_FONT,
-            72,
+            32,
         )
 
-        self.title = self.font.render(
-            "Main Menu",
-            True,
-            colors.FADED_SILVER,
-        )
+        self.options = [
+            "New Game",
+            "Achievements",
+            "Settings",
+            "Quit Game",
+        ]
 
-        self.title_shadow = self.font.render(
-            "Main Menu",
-            True,
-            colors.BLACK,
-        )
-
-        self.title_rect = self.title.get_rect(
-            center=screen.get_rect().center
-        )
+        self.selected_option = 0
 
         self.shadow_offset = 3
+        self.option_spacing = 65
+
+        self.option_surfaces: list[pygame.Surface] = []
+        self.shadow_surfaces: list[pygame.Surface] = []
+        self.option_rects: list[pygame.Rect] = []
+
+        center_x = screen.get_width() // 2
+        center_y = screen.get_height() // 2
+
+        total_height = (
+            len(self.options) - 1
+        ) * self.option_spacing
+
+        start_y = center_y - total_height // 2
+
+        for index, option in enumerate(self.options):
+            text_surface = self.font.render(
+                option,
+                True,
+                colors.FADED_SILVER,
+            )
+
+            shadow_surface = self.font.render(
+                option,
+                True,
+                colors.BLACK,
+            )
+
+            text_rect = text_surface.get_rect(
+                center=(
+                    center_x,
+                    start_y + index * self.option_spacing,
+                )
+            )
+
+            self.option_surfaces.append(text_surface)
+            self.shadow_surfaces.append(shadow_surface)
+            self.option_rects.append(text_rect)
 
         self.fade_duration = 1.5
         self.elapsed = 0.0
         self.alpha = 0
 
     def handle_event(self, event: pygame.event.Event) -> None:
-        pass
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key == pygame.K_UP:
+            self.selected_option = (
+                self.selected_option - 1
+            ) % len(self.options)
+
+        elif event.key == pygame.K_DOWN:
+            self.selected_option = (
+                self.selected_option + 1
+            ) % len(self.options)
+
+        elif event.key == pygame.K_RETURN:
+            self.select_option()
+
+    def select_option(self) -> None:
+        selected = self.options[self.selected_option]
+
+        if selected == "Quit Game":
+            pygame.event.post(
+                pygame.event.Event(pygame.QUIT)
+            )
 
     def update(self, delta_time: float) -> None:
         if self.alpha < 255:
@@ -59,15 +112,38 @@ class MainMenu(BaseScene):
     def render(self) -> None:
         self.screen.blit(self.background, (0, 0))
 
-        self.title.set_alpha(self.alpha)
-        self.title_shadow.set_alpha(self.alpha)
+        for index, (
+            text_surface,
+            shadow_surface,
+            text_rect,
+        ) in enumerate(
+            zip(
+                self.option_surfaces,
+                self.shadow_surfaces,
+                self.option_rects,
+                strict=True,
+            )
+        ):
+            text_color = (
+                colors.OLD_PARCHMENT
+                if index == self.selected_option
+                else colors.FADED_SILVER
+            )
 
-        self.screen.blit(
-            self.title_shadow,
-            self.title_rect.move(
-                self.shadow_offset,
-                self.shadow_offset,
-            ),
-        )
+            text_surface.fill(
+                text_color,
+                special_flags=pygame.BLEND_RGB_ADD,
+            ) if False else None
 
-        self.screen.blit(self.title, self.title_rect)
+            shadow_surface.set_alpha(self.alpha)
+            text_surface.set_alpha(self.alpha)
+
+            self.screen.blit(
+                shadow_surface,
+                text_rect.move(
+                    self.shadow_offset,
+                    self.shadow_offset,
+                ),
+            )
+
+            self.screen.blit(text_surface, text_rect)
