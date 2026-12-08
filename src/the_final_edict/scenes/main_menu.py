@@ -27,6 +27,11 @@ class MainMenu(BaseScene):
 
         self.selected_option = 0
 
+        # Load selection sound
+        self.selection_sound = pygame.mixer.Sound(
+            str(assets.MENU_SELECTION)
+        )
+
         self.title_font = pygame.font.Font(
             assets.PIXELWARDEN_FONT,
             64,
@@ -161,6 +166,9 @@ class MainMenu(BaseScene):
             pygame.event.post(
                 pygame.event.Event(pygame.QUIT)
             )
+            return
+
+        self.selection_sound.play()
 
     def update(self, delta_time: float) -> None:
         if self.alpha < 255:

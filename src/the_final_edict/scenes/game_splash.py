@@ -9,6 +9,15 @@ class GameSplash(BaseScene):
     def __init__(self, screen: pygame.Surface) -> None:
         super().__init__(screen)
 
+        # Start background music
+        pygame.mixer.music.load(str(assets.MAIN_THEME))
+        pygame.mixer.music.play(loops=-1)
+
+        # Load selection sound
+        self.selection_sound = pygame.mixer.Sound(
+            str(assets.MENU_SELECTION)
+        )
+
         background = pygame.image.load(
             assets.MAIN_BACKGROUND
         ).convert()
@@ -80,6 +89,8 @@ class GameSplash(BaseScene):
             self.waiting_for_input
             and event.type == pygame.KEYDOWN
         ):
+            self.selection_sound.play()
+
             self.waiting_for_input = False
             self.fading_out = True
             self.elapsed = 0.0

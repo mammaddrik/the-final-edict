@@ -19,3 +19,9 @@ MAIN_BACKGROUND = IMAGES_DIR / "Moonlit Battlefield Valley.png"
 
 GITHUB_LOGO = SPLASH_IMAGES_DIR / "GitHub-Logo.png"
 PYGAME_LOGO = SPLASH_IMAGES_DIR / "Pygame_logo.png"
+
+# Music
+MUSIC_DIR = ASSETS_DIR / "music"
+
+MAIN_THEME = MUSIC_DIR / "main_theme.mp3"
+MENU_SELECTION = MUSIC_DIR / "menu_selection.mp3"
