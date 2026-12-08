@@ -83,7 +83,8 @@ line-ending = "lf"
 
 [tool.mypy]
 python_version = "3.15"
-files = ["src"]
+files = ["src", "tests"]
+mypy_path = "src"
 strict = true
 warn_unreachable = true
 show_error_codes = true
