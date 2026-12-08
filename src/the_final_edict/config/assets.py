@@ -12,7 +12,7 @@ SPLASH_IMAGES_DIR = IMAGES_DIR / "splash"
 
 # Fonts
 PIXELWARDEN_FONT = FONTS_DIR / "pixelwarden.medium.ttf"
-
+INTRO_TITLE_FONT = PIXELWARDEN_FONT
 
 # Images
 MAIN_BACKGROUND = IMAGES_DIR / "Moonlit Battlefield Valley.png"

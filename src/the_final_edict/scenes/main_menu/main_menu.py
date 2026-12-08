@@ -7,7 +7,7 @@ import pygame
 from the_final_edict.config import assets, colors
 from the_final_edict.core.scene_manager import SceneManager
 from the_final_edict.scenes.splash.base_scene import BaseScene
-from the_final_edict.scenes.main_menu.newgame import Game
+from the_final_edict.scenes.main_menu.new_game import NewGame
 
 
 class MainMenu(BaseScene):
@@ -212,8 +212,10 @@ class MainMenu(BaseScene):
 
             if progress >= 1.0:
                 if self.selected_action == "New Game":
+                    new_game = NewGame(self.screen)
+
                     self.scene_manager.change_scene(
-                        Game(self.screen)
+                        new_game.start()
                     )
 
     def render(self) -> None:
