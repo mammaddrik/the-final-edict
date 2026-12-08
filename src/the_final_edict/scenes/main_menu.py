@@ -72,14 +72,16 @@ class MainMenu(BaseScene):
             return
 
         if event.key == pygame.K_UP:
-            self.selected_option = (
-                self.selected_option - 1
-            ) % len(self.options)
+            self.selected_option = max(
+                0,
+                self.selected_option - 1,
+            )
 
         elif event.key == pygame.K_DOWN:
-            self.selected_option = (
-                self.selected_option + 1
-            ) % len(self.options)
+            self.selected_option = min(
+                len(self.options) - 1,
+                self.selected_option + 1,
+            )
 
         elif event.key == pygame.K_RETURN:
             self.select_option()
