@@ -81,13 +81,13 @@ class MainMenu(BaseScene):
         self.title = self.title_font.render(
             "The Final Edict",
             True,
-            colors.FADED_SILVER,
+            colors.BONE_WHITE,
         )
 
         self.title_shadow = self.title_font.render(
             "The Final Edict",
             True,
-            colors.BLACK,
+            colors.ABYSS,
         )
 
         self.title_rect = self.title.get_rect(
@@ -125,7 +125,7 @@ class MainMenu(BaseScene):
         self.version_shadow = self.version_font.render(
             self.game_version,
             True,
-            colors.BLACK,
+            colors.ABYSS,
         )
 
         self.version_rect = self.version_text.get_rect(
@@ -263,7 +263,7 @@ class MainMenu(BaseScene):
             shadow_surface = font.render(
                 option,
                 True,
-                colors.BLACK,
+                colors.ABYSS,
             )
 
             text_rect = text_surface.get_rect(
@@ -288,7 +288,7 @@ class MainMenu(BaseScene):
 
         # Render game version
         version_color = (
-            colors.OLD_PARCHMENT
+            colors.MUTED_ROSE
             if self.version_hovered
             else colors.GRAVE_MIST
         )
@@ -302,7 +302,7 @@ class MainMenu(BaseScene):
         version_shadow = self.version_font.render(
             self.game_version,
             True,
-            colors.BLACK,
+            colors.ABYSS,
         )
 
         version_text.set_alpha(self.alpha)

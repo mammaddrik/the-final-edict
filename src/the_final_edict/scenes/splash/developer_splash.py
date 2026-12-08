@@ -76,5 +76,5 @@ class DeveloperSplash(BaseScene):
                 self.finished = True
 
     def render(self) -> None:
-        self.screen.fill(colors.BLACK)
+        self.screen.fill(colors.ABYSS)
         self.screen.blit(self.logo, self.logo_rect)

@@ -42,7 +42,7 @@ class GameSplash(BaseScene):
         self.title = self.title_font.render(
             "The Final Edict",
             True,
-            colors.FADED_SILVER,
+            colors.BONE_WHITE,
         )
 
         self.prompt = self.prompt_font.render(
@@ -137,7 +137,7 @@ class GameSplash(BaseScene):
             self.breathing_elapsed += delta_time
 
     def render(self) -> None:
-        self.screen.fill(colors.BLACK)
+        self.screen.fill(colors.ABYSS)
 
         self.background.set_alpha(self.background_alpha)
         self.screen.blit(self.background, (0, 0))

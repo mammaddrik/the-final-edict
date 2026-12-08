@@ -102,7 +102,7 @@ class Intro(BaseScene):
             self.finished = True
 
     def render(self) -> None:
-        self.screen.fill(colors.BLACK)
+        self.screen.fill(colors.ABYSS)
 
         center_x = self.screen.get_width() // 2
 
@@ -121,7 +121,7 @@ class Intro(BaseScene):
             self.screen.get_height() - total_height
         ) // 2
 
-        # First stanza: first four lines together
+        # First stanza
         first_stanza_alpha = self.get_alpha(
             self.first_stanza_start
         )
@@ -130,7 +130,7 @@ class Intro(BaseScene):
             color = (
                 colors.OLD_PARCHMENT
                 if index in (0, 3)
-                else colors.FADED_SILVER
+                else colors.BONE_WHITE
             )
 
             self.render_line(
@@ -141,29 +141,25 @@ class Intro(BaseScene):
                 start_y + index * self.line_height,
             )
 
-        # Second stanza: last two lines together
+        # Second stanza
         second_stanza_alpha = self.get_alpha(
             self.second_stanza_start
         )
 
         for index in range(4, 6):
-            color = colors.FADED_SILVER
-
-            line_y = (
-                start_y
-                + index * self.line_height
-                + self.stanza_spacing
-            )
-
             self.render_line(
                 self.poem_lines[index],
-                color,
+                colors.OLD_PARCHMENT,
                 second_stanza_alpha,
                 center_x,
-                line_y,
+                (
+                    start_y
+                    + index * self.line_height
+                    + self.stanza_spacing
+                ),
             )
 
-        # Title and author together
+        # Title and author
         title_alpha = self.get_alpha(self.title_start)
 
         if title_alpha > 0:
@@ -186,7 +182,7 @@ class Intro(BaseScene):
             author = self.author_font.render(
                 self.poem_author,
                 True,
-                colors.OLD_PARCHMENT,
+                colors.GRAVE_MIST,
             )
             author.set_alpha(title_alpha)
 
