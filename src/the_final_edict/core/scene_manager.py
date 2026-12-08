@@ -1,7 +1,7 @@
 
 import pygame
 
-from the_final_edict.scenes.base_scene import BaseScene
+from the_final_edict.scenes.splash.base_scene import BaseScene
 
 
 class SceneManager:

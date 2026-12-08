@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, call
 import pygame
 
 from the_final_edict.core.scene_manager import SceneManager
-from the_final_edict.scenes.base_scene import BaseScene
+from the_final_edict.scenes.splash.base_scene import BaseScene
 
 
 def create_mock_scene() -> MagicMock:

@@ -5,7 +5,9 @@ from importlib.metadata import PackageNotFoundError, version
 import pygame
 
 from the_final_edict.config import assets, colors
-from the_final_edict.scenes.base_scene import BaseScene
+from the_final_edict.core.scene_manager import SceneManager
+from the_final_edict.scenes.splash.base_scene import BaseScene
+from the_final_edict.scenes.main_menu.newgame import Game
 
 
 class MainMenu(BaseScene):
@@ -13,10 +15,12 @@ class MainMenu(BaseScene):
         self,
         screen: pygame.Surface,
         background: pygame.Surface,
+        scene_manager: SceneManager,
     ) -> None:
         super().__init__(screen)
 
         self.background = background
+        self.scene_manager = scene_manager
 
         self.options = [
             "New Game",
@@ -27,7 +31,6 @@ class MainMenu(BaseScene):
 
         self.selected_option = 0
 
-        # Load selection sound
         self.selection_sound = pygame.mixer.Sound(
             str(assets.MENU_SELECTION)
         )
@@ -58,6 +61,10 @@ class MainMenu(BaseScene):
         self.fade_duration = 1.5
         self.elapsed = 0.0
         self.alpha = 0
+
+        self.fading_in = True
+        self.fading_out = False
+        self.selected_action: str | None = None
 
         self.github_url = (
             "https://github.com/mammaddrik/the-final-edict"
@@ -131,6 +138,9 @@ class MainMenu(BaseScene):
         self.version_hovered = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
+        if self.fading_out:
+            return
+
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_UP:
                 self.selected_option = max(
@@ -170,8 +180,14 @@ class MainMenu(BaseScene):
 
         self.selection_sound.play()
 
+        if selected == "New Game":
+            self.selected_action = selected
+            self.fading_in = False
+            self.fading_out = True
+            self.elapsed = 0.0
+
     def update(self, delta_time: float) -> None:
-        if self.alpha < 255:
+        if self.fading_in:
             self.elapsed += delta_time
 
             progress = min(
@@ -180,6 +196,25 @@ class MainMenu(BaseScene):
             )
 
             self.alpha = round(progress * 255)
+
+            if progress >= 1.0:
+                self.fading_in = False
+
+        elif self.fading_out:
+            self.elapsed += delta_time
+
+            progress = min(
+                self.elapsed / self.fade_duration,
+                1.0,
+            )
+
+            self.alpha = round((1.0 - progress) * 255)
+
+            if progress >= 1.0:
+                if self.selected_action == "New Game":
+                    self.scene_manager.change_scene(
+                        Game(self.screen)
+                    )
 
     def render(self) -> None:
         self.screen.blit(self.background, (0, 0))

@@ -3,10 +3,10 @@ import pygame
 
 from the_final_edict.config import colors
 from the_final_edict.core.scene_manager import SceneManager
-from the_final_edict.scenes.developer_splash import DeveloperSplash
-from the_final_edict.scenes.game_splash import GameSplash
-from the_final_edict.scenes.main_menu import MainMenu
-from the_final_edict.scenes.pygame_splash import PygameSplash
+from the_final_edict.scenes.splash.developer_splash import DeveloperSplash
+from the_final_edict.scenes.splash.game_splash import GameSplash
+from the_final_edict.scenes.main_menu.main_menu import MainMenu
+from the_final_edict.scenes.splash.pygame_splash import PygameSplash
 
 
 def main() -> None:
@@ -53,12 +53,13 @@ def main() -> None:
                     )
 
                 elif isinstance(current_scene, GameSplash):
-                    scene_manager.change_scene(
-                        MainMenu(
-                            screen,
-                            current_scene.background,
-                        )
+                    main_menu = MainMenu(
+                        screen,
+                        current_scene.background,
+                        scene_manager,
                     )
+
+                    scene_manager.change_scene(main_menu)
 
             scene_manager.render()
             pygame.display.flip()
