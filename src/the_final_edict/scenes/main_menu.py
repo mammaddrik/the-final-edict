@@ -1,11 +1,12 @@
 
 import webbrowser
+from importlib.metadata import PackageNotFoundError, version
 
 import pygame
 
 from the_final_edict.config import assets, colors
 from the_final_edict.scenes.base_scene import BaseScene
-from importlib.metadata import PackageNotFoundError, version
+
 
 class MainMenu(BaseScene):
     def __init__(
@@ -149,9 +150,9 @@ class MainMenu(BaseScene):
         elif (
             event.type == pygame.MOUSEBUTTONDOWN
             and event.button == 1
+            and self.version_rect.collidepoint(event.pos)
         ):
-            if self.version_rect.collidepoint(event.pos):
-                webbrowser.open(self.github_url)
+            webbrowser.open(self.github_url)
 
     def select_option(self) -> None:
         selected = self.options[self.selected_option]
