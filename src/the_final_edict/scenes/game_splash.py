@@ -1,4 +1,6 @@
 
+import math
+
 import pygame
 
 from the_final_edict.config import assets, colors
@@ -80,6 +82,12 @@ class GameSplash(BaseScene):
 
         self.background_alpha = 0
 
+        # Breathing animation
+        self.breathing_elapsed = 0.0
+        self.breathing_speed = 0.9
+        self.breathing_min_alpha = 155
+        self.breathing_max_alpha = 255
+
         self.waiting_for_input = False
         self.fading_in = True
         self.fading_out = False
@@ -125,17 +133,18 @@ class GameSplash(BaseScene):
             if progress >= 1.0:
                 self.finished = True
 
+        elif self.waiting_for_input:
+            self.breathing_elapsed += delta_time
+
     def render(self) -> None:
         self.screen.fill(colors.BLACK)
 
         self.background.set_alpha(self.background_alpha)
         self.screen.blit(self.background, (0, 0))
 
+        # Title
         self.title.set_alpha(self.alpha)
-        self.prompt.set_alpha(self.alpha)
-
         self.title_shadow.set_alpha(self.alpha)
-        self.prompt_shadow.set_alpha(self.alpha)
 
         self.screen.blit(
             self.title_shadow,
@@ -145,6 +154,30 @@ class GameSplash(BaseScene):
             ),
         )
 
+        self.screen.blit(self.title, self.title_rect)
+
+        # Prompt breathing effect
+        breathing_progress = (
+            math.sin(self.breathing_elapsed * self.breathing_speed)
+            + 1.0
+        ) / 2.0
+
+        breathing_alpha = round(
+            self.breathing_min_alpha
+            + breathing_progress
+            * (
+                self.breathing_max_alpha
+                - self.breathing_min_alpha
+            )
+        )
+
+        prompt_alpha = round(
+            self.alpha * breathing_alpha / 255
+        )
+
+        self.prompt.set_alpha(prompt_alpha)
+        self.prompt_shadow.set_alpha(prompt_alpha)
+
         self.screen.blit(
             self.prompt_shadow,
             self.prompt_rect.move(
@@ -153,5 +186,4 @@ class GameSplash(BaseScene):
             ),
         )
 
-        self.screen.blit(self.title, self.title_rect)
         self.screen.blit(self.prompt, self.prompt_rect)
