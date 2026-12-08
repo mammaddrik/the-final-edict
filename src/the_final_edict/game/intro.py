@@ -97,6 +97,15 @@ class Intro(BaseScene):
     def update(self, delta_time: float) -> None:
         self.elapsed += delta_time
 
+        # Start fading out background music
+        if (
+            self.elapsed >= self.fade_out_start
+            and pygame.mixer.music.get_busy()
+        ):
+            pygame.mixer.music.fadeout(
+                int(self.fade_duration * 1000)
+            )
+
         if self.elapsed >= self.total_duration:
             self.elapsed = self.total_duration
             self.finished = True
