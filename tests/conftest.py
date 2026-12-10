@@ -10,7 +10,7 @@ import pytest
 
 
 @pytest.fixture
-def pygame_setup() -> Generator[None, None, None]:
+def pygame_setup() -> Generator[None]:
     pygame.init()
     pygame.display.set_mode((1280, 720))
 

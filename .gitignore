@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sprites
+assets/Sprite/
+
+# Database
+the_final_edict.db

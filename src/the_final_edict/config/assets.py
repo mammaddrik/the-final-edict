@@ -8,7 +8,7 @@ ASSETS_DIR = PROJECT_ROOT / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 IMAGES_DIR = ASSETS_DIR / "images"
 SPLASH_IMAGES_DIR = IMAGES_DIR / "splash"
-
+LICENSE_FILE = PROJECT_ROOT / "LICENSE"
 
 # Fonts
 PIXELWARDEN_FONT = FONTS_DIR / "pixelwarden.medium.ttf"

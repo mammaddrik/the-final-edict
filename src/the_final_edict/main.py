@@ -3,9 +3,14 @@ import pygame
 
 from the_final_edict.config import colors
 from the_final_edict.core.scene_manager import SceneManager
+from the_final_edict.database import (
+    initialize_database,
+    is_license_accepted,
+)
+from the_final_edict.scenes.main_menu.main_menu import MainMenu
 from the_final_edict.scenes.splash.developer_splash import DeveloperSplash
 from the_final_edict.scenes.splash.game_splash import GameSplash
-from the_final_edict.scenes.main_menu.main_menu import MainMenu
+from the_final_edict.scenes.splash.license_splash import LicenseSplash
 from the_final_edict.scenes.splash.pygame_splash import PygameSplash
 
 
@@ -13,6 +18,8 @@ def main() -> None:
     pygame.init()
 
     try:
+        initialize_database()
+
         screen = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("The Final Edict")
         screen.fill(colors.BLACK)
@@ -48,9 +55,20 @@ def main() -> None:
                     )
 
                 elif isinstance(current_scene, PygameSplash):
-                    scene_manager.change_scene(
-                        GameSplash(screen)
-                    )
+                    if is_license_accepted():
+                        scene_manager.change_scene(
+                            GameSplash(screen)
+                        )
+                    else:
+                        scene_manager.change_scene(
+                            LicenseSplash(screen)
+                        )
+
+                elif isinstance(current_scene, LicenseSplash):
+                    if is_license_accepted():
+                        scene_manager.change_scene(
+                            GameSplash(screen)
+                        )
 
                 elif isinstance(current_scene, GameSplash):
                     main_menu = MainMenu(
