@@ -32,8 +32,6 @@ class Intro(BaseScene):
             "Are shadows, not substantial things",
             "There is no armour against Fate",
             "Death lays his icy hand on kings",
-            "Only the actions of the just",
-            "Smell sweet and blossom in their dust",
         )
 
         self.poem_title = "The Glories of Our Blood and State"
@@ -41,7 +39,6 @@ class Intro(BaseScene):
 
         # Layout
         self.line_height = 43
-        self.stanza_spacing = 25
         self.title_spacing = 55
         self.author_spacing = 35
 
@@ -50,16 +47,13 @@ class Intro(BaseScene):
         self.hold_duration = 20.0
 
         self.elapsed = 0.0
+        self.music_fading_out = False
 
         # Animation phases
         self.first_stanza_start = 0.0
 
-        self.second_stanza_start = (
-            self.first_stanza_start + self.fade_duration
-        )
-
         self.title_start = (
-            self.second_stanza_start + self.fade_duration
+            self.first_stanza_start + self.fade_duration
         )
 
         self.fade_out_start = (
@@ -100,11 +94,12 @@ class Intro(BaseScene):
         # Start fading out background music
         if (
             self.elapsed >= self.fade_out_start
-            and pygame.mixer.music.get_busy()
+            and not self.music_fading_out
         ):
             pygame.mixer.music.fadeout(
                 int(self.fade_duration * 1000)
             )
+            self.music_fading_out = True
 
         if self.elapsed >= self.total_duration:
             self.elapsed = self.total_duration
@@ -115,10 +110,7 @@ class Intro(BaseScene):
 
         center_x = self.screen.get_width() // 2
 
-        poem_height = (
-            len(self.poem_lines) * self.line_height
-            + self.stanza_spacing
-        )
+        poem_height = len(self.poem_lines) * self.line_height
 
         total_height = (
             poem_height
@@ -130,12 +122,10 @@ class Intro(BaseScene):
             self.screen.get_height() - total_height
         ) // 2
 
-        # First stanza
-        first_stanza_alpha = self.get_alpha(
-            self.first_stanza_start
-        )
+        # Poem
+        poem_alpha = self.get_alpha(self.first_stanza_start)
 
-        for index in range(4):
+        for index, line in enumerate(self.poem_lines):
             color = (
                 colors.OLD_PARCHMENT
                 if index in (0, 3)
@@ -143,29 +133,11 @@ class Intro(BaseScene):
             )
 
             self.render_line(
-                self.poem_lines[index],
+                line,
                 color,
-                first_stanza_alpha,
+                poem_alpha,
                 center_x,
                 start_y + index * self.line_height,
-            )
-
-        # Second stanza
-        second_stanza_alpha = self.get_alpha(
-            self.second_stanza_start
-        )
-
-        for index in range(4, 6):
-            self.render_line(
-                self.poem_lines[index],
-                colors.OLD_PARCHMENT,
-                second_stanza_alpha,
-                center_x,
-                (
-                    start_y
-                    + index * self.line_height
-                    + self.stanza_spacing
-                ),
             )
 
         # Title and author

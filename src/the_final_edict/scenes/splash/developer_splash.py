@@ -13,7 +13,7 @@ class DeveloperSplash(BaseScene):
             assets.GITHUB_LOGO
         ).convert_alpha()
 
-        max_width = int(screen.get_width() * 0.3)
+        max_width = int(screen.get_width() * 0.45)
         scale_ratio = max_width / original_image.get_width()
 
         image_size = (
