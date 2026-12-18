@@ -3,30 +3,46 @@
     "scene": "intro",
     "characters": {
         "narrator": {
-            "name": "Narrator",
-            "show_name": true
-        },
-        "king": {
-            "name": "The King",
-            "show_name": true
-        },
-        "knight": {
-            "name": "The Knight",
+            "name": "NARRATOR",
             "show_name": true
         }
     },
     "dialogues": [
         {
             "character": "narrator",
-            "text": "The kingdom has fallen into silence..."
+            "text": "There was a time when men believed that kings were chosen by the heavens."
         },
         {
             "character": "narrator",
-            "text": "Its lands are stained with the blood of those who once called it home."
+            "text": "They built kingdoms in the name of gods, raised castles upon the bones of the fallen, and called their endless hunger for power... destiny."
         },
         {
             "character": "narrator",
-            "text": "And now, beneath a dying sky, the final battle awaits."
+            "text": "But the heavens remained silent."
+        },
+        {
+            "character": "narrator",
+            "text": "And beneath that silence, brothers turned against brothers, fathers buried their sons, and kings sacrificed entire nations for a crown."
+        },
+        {
+            "character": "narrator",
+            "text": "This was not a war for justice. Nor was it a war for survival."
+        },
+        {
+            "character": "narrator",
+            "text": "It was a war born from greed. Fed by hatred. And destined to end in ruin."
+        },
+        {
+            "character": "narrator",
+            "text": "And now, beneath a dying sky, two armies stood against one another."
+        },
+        {
+            "character": "narrator",
+            "text": "Two banners. Two crowns. Two brothers."
+        },
+        {
+            "character": "narrator",
+            "text": "Only one would leave the battlefield as king."
         }
     ]
 }
