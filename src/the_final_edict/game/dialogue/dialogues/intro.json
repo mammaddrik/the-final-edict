@@ -1,0 +1,32 @@
+
+{
+    "scene": "intro",
+    "characters": {
+        "narrator": {
+            "name": "Narrator",
+            "show_name": true
+        },
+        "king": {
+            "name": "The King",
+            "show_name": true
+        },
+        "knight": {
+            "name": "The Knight",
+            "show_name": true
+        }
+    },
+    "dialogues": [
+        {
+            "character": "narrator",
+            "text": "The kingdom has fallen into silence..."
+        },
+        {
+            "character": "narrator",
+            "text": "Its lands are stained with the blood of those who once called it home."
+        },
+        {
+            "character": "narrator",
+            "text": "And now, beneath a dying sky, the final battle awaits."
+        }
+    ]
+}

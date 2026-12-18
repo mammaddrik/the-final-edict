@@ -1,7 +1,13 @@
 
+from pathlib import Path
+
 import pygame
 
 from the_final_edict.config import assets, colors
+from the_final_edict.game.dialogue.dialogue_box import DialogueBox
+from the_final_edict.game.dialogue.dialogue_manager import (
+    DialogueManager,
+)
 from the_final_edict.scenes.splash.base_scene import BaseScene
 
 
@@ -66,8 +72,28 @@ class Intro(BaseScene):
             self.fade_out_start + self.fade_duration
         )
 
+        # Dialogue system
+        dialogue_file = (
+            Path(__file__).resolve().parent.parent
+            / "dialogue"
+            / "dialogues"
+            / "intro.json"
+        )
+
+        self.dialogue_manager = DialogueManager(
+            dialogue_file
+        )
+
+        self.dialogue_box = DialogueBox(
+            screen,
+            self.dialogue_manager,
+        )
+
+        self.dialogue_started = False
+
     def handle_event(self, event: pygame.event.Event) -> None:
-        pass
+        if self.dialogue_started:
+            self.dialogue_box.handle_event(event)
 
     def get_alpha(self, start_time: float) -> int:
         phase_elapsed = self.elapsed - start_time
@@ -89,6 +115,16 @@ class Intro(BaseScene):
         return round((1.0 - fade_progress) * 255)
 
     def update(self, delta_time: float) -> None:
+        # Dialogue phase
+        if self.dialogue_started:
+            self.dialogue_box.update(delta_time)
+
+            if self.dialogue_box.finished:
+                self.finished = True
+
+            return
+
+        # Poem phase
         self.elapsed += delta_time
 
         # Start fading out background music
@@ -101,16 +137,23 @@ class Intro(BaseScene):
             )
             self.music_fading_out = True
 
+        # Start dialogue after poem animation
         if self.elapsed >= self.total_duration:
             self.elapsed = self.total_duration
-            self.finished = True
+            self.dialogue_started = True
 
     def render(self) -> None:
         self.screen.fill(colors.ABYSS)
 
+        if self.dialogue_started:
+            self.dialogue_box.render()
+            return
+
         center_x = self.screen.get_width() // 2
 
-        poem_height = len(self.poem_lines) * self.line_height
+        poem_height = (
+            len(self.poem_lines) * self.line_height
+        )
 
         total_height = (
             poem_height
@@ -123,7 +166,9 @@ class Intro(BaseScene):
         ) // 2
 
         # Poem
-        poem_alpha = self.get_alpha(self.first_stanza_start)
+        poem_alpha = self.get_alpha(
+            self.first_stanza_start
+        )
 
         for index, line in enumerate(self.poem_lines):
             color = (
@@ -141,7 +186,9 @@ class Intro(BaseScene):
             )
 
         # Title and author
-        title_alpha = self.get_alpha(self.title_start)
+        title_alpha = self.get_alpha(
+            self.title_start
+        )
 
         if title_alpha > 0:
             title = self.title_font.render(
@@ -149,12 +196,15 @@ class Intro(BaseScene):
                 True,
                 colors.DRIED_BLOOD,
             )
+
             title.set_alpha(title_alpha)
 
             title_rect = title.get_rect(
                 center=(
                     center_x,
-                    start_y + poem_height + self.title_spacing,
+                    start_y
+                    + poem_height
+                    + self.title_spacing,
                 )
             )
 
@@ -165,6 +215,7 @@ class Intro(BaseScene):
                 True,
                 colors.GRAVE_MIST,
             )
+
             author.set_alpha(title_alpha)
 
             author_rect = author.get_rect(
@@ -195,6 +246,7 @@ class Intro(BaseScene):
             True,
             color,
         )
+
         text.set_alpha(alpha)
 
         text_rect = text.get_rect(
