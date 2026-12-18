@@ -73,7 +73,6 @@ def main() -> None:
                 elif isinstance(current_scene, GameSplash):
                     main_menu = MainMenu(
                         screen,
-                        current_scene.background,
                         scene_manager,
                     )
 

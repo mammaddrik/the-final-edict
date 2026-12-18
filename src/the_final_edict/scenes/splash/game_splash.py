@@ -20,15 +20,6 @@ class GameSplash(BaseScene):
             str(assets.MENU_SELECTION)
         )
 
-        background = pygame.image.load(
-            assets.MAIN_BACKGROUND
-        ).convert()
-
-        self.background = pygame.transform.smoothscale(
-            background,
-            screen.get_size(),
-        )
-
         self.title_font = pygame.font.Font(
             assets.PIXELWARDEN_FONT,
             80,
@@ -80,8 +71,6 @@ class GameSplash(BaseScene):
         self.elapsed = 0.0
         self.alpha = 0
 
-        self.background_alpha = 0
-
         # Breathing animation
         self.breathing_elapsed = 0.0
         self.breathing_speed = 0.9
@@ -113,7 +102,6 @@ class GameSplash(BaseScene):
             )
 
             self.alpha = round(progress * 255)
-            self.background_alpha = self.alpha
 
             if progress >= 1.0:
                 self.fading_in = False
@@ -138,9 +126,6 @@ class GameSplash(BaseScene):
 
     def render(self) -> None:
         self.screen.fill(colors.ABYSS)
-
-        self.background.set_alpha(self.background_alpha)
-        self.screen.blit(self.background, (0, 0))
 
         # Title
         self.title.set_alpha(self.alpha)

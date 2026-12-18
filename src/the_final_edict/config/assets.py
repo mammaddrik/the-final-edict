@@ -15,7 +15,6 @@ PIXELWARDEN_FONT = FONTS_DIR / "pixelwarden.medium.ttf"
 INTRO_TITLE_FONT = PIXELWARDEN_FONT
 
 # Images
-MAIN_BACKGROUND = IMAGES_DIR / "Moonlit Battlefield Valley.png"
 
 GITHUB_LOGO = SPLASH_IMAGES_DIR / "GitHub-Logo.png"
 PYGAME_LOGO = SPLASH_IMAGES_DIR / "Pygame_logo.png"

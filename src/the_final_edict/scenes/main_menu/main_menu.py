@@ -14,12 +14,10 @@ class MainMenu(BaseScene):
     def __init__(
         self,
         screen: pygame.Surface,
-        background: pygame.Surface,
         scene_manager: SceneManager,
     ) -> None:
         super().__init__(screen)
 
-        self.background = background
         self.scene_manager = scene_manager
 
         self.options = [
@@ -221,7 +219,7 @@ class MainMenu(BaseScene):
                 )
 
     def render(self) -> None:
-        self.screen.blit(self.background, (0, 0))
+        self.screen.fill(colors.ABYSS)
 
         # Render game title
         self.title.set_alpha(self.alpha)
