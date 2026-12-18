@@ -1,7 +1,7 @@
 
 import pygame
 
-from the_final_edict.config import assets
+from the_final_edict.config import assets, colors
 from the_final_edict.game.dialogue import dialogue_config as config
 from the_final_edict.game.dialogue.dialogue_manager import (
     DialogueManager,
@@ -32,10 +32,25 @@ class DialogueBox:
             config.PROMPT_FONT_SIZE,
         )
 
+        self.continue_sound = pygame.mixer.Sound(
+            str(assets.MENU_SELECTION)
+        )
+        self.continue_sound.set_volume(0.45)
+
+        # Animation
         self.elapsed = 0.0
         self.alpha = 0
         self.finished = False
         self.closing = False
+
+        # Typewriter
+        self.typewriter_speed = 35.0
+        self.typewriter_timer = 0.0
+        self.visible_characters = 0
+
+        # Keep dialogue content independent of manager.
+        self.current_dialogue_text = manager.current_text
+        self.current_character_name = manager.current_character
 
         self.panel_rect = self._create_panel_rect()
 
@@ -56,21 +71,69 @@ class DialogueBox:
             height,
         )
 
+    # ==================================================
+    # TYPEWRITER
+    # ==================================================
+
+    def _reset_typewriter(self) -> None:
+        self.current_dialogue_text = (
+            self.manager.current_text
+        )
+
+        self.current_character_name = (
+            self.manager.current_character
+        )
+
+        self.visible_characters = 0
+        self.typewriter_timer = 0.0
+
+    def _update_typewriter(
+        self,
+        delta_time: float,
+    ) -> None:
+        if self.closing or self.finished:
+            return
+
+        total_characters = len(
+            self.current_dialogue_text
+        )
+
+        if self.visible_characters >= total_characters:
+            return
+
+        self.typewriter_timer += (
+            delta_time * self.typewriter_speed
+        )
+
+        characters_to_show = int(
+            self.typewriter_timer
+        )
+
+        if characters_to_show > 0:
+            self.visible_characters = min(
+                self.visible_characters + characters_to_show,
+                total_characters,
+            )
+
+            self.typewriter_timer -= characters_to_show
+
+    # ==================================================
+    # UPDATE
+    # ==================================================
+
     def update(self, delta_time: float) -> None:
         if self.finished:
             return
 
         self.elapsed += delta_time
 
-        progress = min(
-            self.elapsed / config.FADE_DURATION,
-            1.0,
-        )
-
         if self.closing:
-            self.alpha = round(
-                (1.0 - progress) * 255
+            progress = min(
+                self.elapsed / config.CLOSE_FADE_DURATION,
+                1.0,
             )
+
+            self.alpha = round((1.0 - progress) * 255)
 
             if progress >= 1.0:
                 self.alpha = 0
@@ -78,7 +141,18 @@ class DialogueBox:
 
             return
 
+        progress = min(
+            self.elapsed / config.FADE_DURATION,
+            1.0,
+        )
+
         self.alpha = round(progress * 255)
+
+        self._update_typewriter(delta_time)
+
+    # ==================================================
+    # EVENTS
+    # ==================================================
 
     def handle_event(
         self,
@@ -93,17 +167,36 @@ class DialogueBox:
         ):
             return
 
-        self.manager.next_dialogue()
+        # Wait until the typewriter finishes.
+        if (
+            self.visible_characters
+            < len(self.current_dialogue_text)
+        ):
+            return
 
-        if self.manager.finished:
+        self.continue_sound.play()
+
+        # Start closing when the last dialogue is reached.
+        if (
+            self.manager.current_index
+            >= len(self.manager.dialogues) - 1
+        ):
             self.closing = True
             self.elapsed = 0.0
+            return
+
+        self.manager.next_dialogue()
+        self._reset_typewriter()
+
+    # ==================================================
+    # TEXT WRAPPING
+    # ==================================================
 
     def _wrap_text(
         self,
         text: str,
         max_width: int,
-    ) -> list[pygame.Surface]:
+    ) -> list[str]:
         words = text.split()
         lines: list[str] = []
         current_line = ""
@@ -129,14 +222,11 @@ class DialogueBox:
         if current_line:
             lines.append(current_line)
 
-        return [
-            self.text_font.render(
-                line,
-                True,
-                config.TEXT_COLOR,
-            )
-            for line in lines
-        ]
+        return lines
+
+    # ==================================================
+    # RENDER
+    # ==================================================
 
     def render(self) -> None:
         if self.finished:
@@ -147,39 +237,25 @@ class DialogueBox:
             pygame.SRCALPHA,
         )
 
+        # Panel background
         panel.fill(
-            (*config.PANEL_BACKGROUND, self.alpha)
+            (*colors.MIDNIGHT, int(self.alpha * 0.92))
         )
 
-        # Outer pixel border
+        # Main border
         pygame.draw.rect(
             panel,
-            (*config.PANEL_BORDER, self.alpha),
+            (*colors.BURNT_ASH, self.alpha),
             panel.get_rect(),
             width=3,
         )
 
-        # Inner border
-        inner_rect = panel.get_rect().inflate(
-            -12,
-            -12,
-        )
-
-        pygame.draw.rect(
-            panel,
-            (*config.PANEL_INNER_BORDER, self.alpha),
-            inner_rect,
-            width=1,
-        )
-
         # Character name
-        character_name = self.manager.current_character
-
-        if character_name:
+        if self.current_character_name:
             name_surface = self.name_font.render(
-                character_name,
+                self.current_character_name,
                 True,
-                config.NAME_COLOR,
+                colors.OLD_PARCHMENT,
             )
 
             name_surface.set_alpha(self.alpha)
@@ -195,7 +271,7 @@ class DialogueBox:
         # Dialogue text
         text_top = (
             config.TEXT_TOP_OFFSET
-            if character_name
+            if self.current_character_name
             else 30
         )
 
@@ -205,11 +281,24 @@ class DialogueBox:
         )
 
         text_lines = self._wrap_text(
-            self.manager.current_text,
+            self.current_dialogue_text,
             max_text_width,
         )
 
-        for index, line_surface in enumerate(text_lines):
+        remaining_characters = self.visible_characters
+
+        for index, line in enumerate(text_lines):
+            if remaining_characters <= 0:
+                break
+
+            visible_line = line[:remaining_characters]
+
+            line_surface = self.text_font.render(
+                visible_line,
+                True,
+                colors.WHITE,
+            )
+
             line_surface.set_alpha(self.alpha)
 
             panel.blit(
@@ -218,13 +307,15 @@ class DialogueBox:
                     config.PANEL_PADDING,
                     text_top
                     + index * (
-                        line_surface.get_height()
+                        self.text_font.get_linesize()
                         + config.TEXT_LINE_SPACING
                     ),
                 ),
             )
 
-        # Continue key
+            remaining_characters -= len(line)
+
+        # Continue button
         if not self.closing:
             key_size = 30
 
@@ -243,7 +334,7 @@ class DialogueBox:
 
             pygame.draw.rect(
                 panel,
-                (*config.PANEL_BORDER, self.alpha),
+                (*colors.BURNT_ASH, self.alpha),
                 key_rect,
                 width=2,
             )
@@ -251,7 +342,7 @@ class DialogueBox:
             key_surface = self.prompt_font.render(
                 "E",
                 True,
-                config.PROMPT_COLOR,
+                colors.WHITE,
             )
 
             key_surface.set_alpha(self.alpha)

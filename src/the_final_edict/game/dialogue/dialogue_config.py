@@ -30,3 +30,4 @@ PROMPT_FONT_SIZE: Final = 15
 
 # Animation
 FADE_DURATION: Final = 0.5
+CLOSE_FADE_DURATION: Final = 3.0
