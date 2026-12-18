@@ -1,7 +1,7 @@
 
 import pygame
 
-from the_final_edict.game.intro import Intro
+from the_final_edict.game.intro.intro import Intro
 
 
 class NewGame:
