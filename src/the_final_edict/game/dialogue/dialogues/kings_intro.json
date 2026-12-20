@@ -1,0 +1,180 @@
+
+{
+    "scene": "kings_intro",
+    "characters": {
+        "black": {
+            "name": "BLACK",
+            "show_name": true
+        },
+        "white": {
+            "name": "KING",
+            "show_name": true
+        },
+        "narrator": {
+            "name": "NARRATOR",
+            "show_name": true
+        }
+    },
+    "dialogues": [
+        {
+            "character": "black",
+            "text": "So, the king finally dares to show his face."
+        },
+        {
+            "character": "white",
+            "text": "Careful, brother. You stand before your king."
+        },
+        {
+            "character": "black",
+            "text": "A king? You wear a crown that should have been mine."
+        },
+        {
+            "character": "white",
+            "text": "The crown belongs to its rightful heir. Not to a brother consumed by envy."
+        },
+        {
+            "character": "black",
+            "text": "I am your elder brother. I was born before you. I was meant to rule this kingdom."
+        },
+        {
+            "character": "white",
+            "text": "Being born first does not make you worthy of a throne."
+        },
+        {
+            "character": "black",
+            "text": "Every stone of this castle bears our father's blood. I have as much claim to it as you."
+        },
+        {
+            "character": "white",
+            "text": "Our father entrusted this kingdom to me. His final words were clear."
+        },
+        {
+            "character": "black",
+            "text": "You poisoned his mind against me. You turned our own father against his firstborn son."
+        },
+        {
+            "character": "white",
+            "text": "No, brother. Your ambition did that long before I ever wore this crown."
+        },
+        {
+            "character": "black",
+            "text": "You dare speak of ambition? You sit upon my throne and call me a traitor?"
+        },
+        {
+            "character": "white",
+            "text": "You raised an army against your own blood. What else should I call you?"
+        },
+        {
+            "character": "black",
+            "text": "I will tear that crown from your skull and take what should have always been mine!"
+        },
+        {
+            "character": "white",
+            "text": "Then come, brother. Let the battlefield decide whether you deserve to wear a crown."
+        },
+        {
+            "character": "narrator",
+            "text": "The silence broke."
+        },
+        {
+            "character": "narrator",
+            "text": "Thousands of men raised their weapons. Steel met steel. Horses screamed beneath the weight of war, and the ground trembled beneath the march of two armies."
+        },
+        {
+            "character": "narrator",
+            "text": "They were not soldiers anymore. They were sacrifices offered to the hunger of two brothers."
+        },
+        {
+            "character": "narrator",
+            "text": "Some fought for honor. Some for gold. Some simply because they had nowhere left to run."
+        },
+        {
+            "character": "narrator",
+            "text": "And somewhere between the screams, a dying man called for his mother."
+        },
+        {
+            "character": "narrator",
+            "text": "But no one heard him."
+        },
+        {
+            "character": "narrator",
+            "text": "The battlefield became a graveyard."
+        },
+        {
+            "character": "narrator",
+            "text": "One by one, the banners fell. One by one, the strongest warriors disappeared beneath the mud."
+        },
+        {
+            "character": "narrator",
+            "text": "As the sun began to disappear, the two brothers finally faced each other."
+        },
+        {
+            "character": "narrator",
+            "text": "The final clash echoed across the ruins."
+        },
+        {
+            "character": "narrator",
+            "text": "The black prince fought with the fury of a thousand damned souls. But fury could not stop fate."
+        },
+        {
+            "character": "narrator",
+            "text": "His sword fell from his hand. His knees struck the earth. And for the first time, the man who believed himself destined to rule looked upon his own defeat."
+        },
+        {
+            "character": "black",
+            "text": "No... NO! This cannot be!"
+        },
+        {
+            "character": "white",
+            "text": "Look at you. The rightful king? The heir to a throne? Reduced to this."
+        },
+        {
+            "character": "black",
+            "text": "You stole everything from me!"
+        },
+        {
+            "character": "white",
+            "text": "I took nothing that was yours. You simply could not accept that the crown was never meant for you."
+        },
+        {
+            "character": "black",
+            "text": "I will kill you! I WILL KILL YOU!"
+        },
+        {
+            "character": "white",
+            "text": "You can barely stand, let alone take a kingdom."
+        },
+        {
+            "character": "black",
+            "text": "Curse you... Curse your crown... Curse this kingdom!"
+        },
+        {
+            "character": "white",
+            "text": "Your curses mean nothing to the dead."
+        },
+        {
+            "character": "black",
+            "text": "You will never escape what you've done!"
+        },
+        {
+            "character": "white",
+            "text": "I don't need your forgiveness. I am its king."
+        },
+        {
+            "character": "black",
+            "text": "YOU ARE NO KING! YOU ARE A MONSTER!"
+        },
+        {
+            "character": "white",
+            "text": "Then let the kingdom kneel before its king."
+        },
+        {
+            "character": "black",
+            "text": "May the gods damn you..."
+        },
+        {
+            "character": "white",
+            "text": "There are no gods here."
+        }
+    ]
+}
