@@ -607,7 +607,6 @@ class ChessBoard:
         self,
         delta_time: float,
     ) -> None:
-        screen_height = self.screen.get_height()
         screen_width = self.screen.get_width()
 
         for particle in self.dust_particles:
@@ -678,7 +677,27 @@ class ChessBoard:
     # ==================================================
 
     def _create_initial_pieces(self) -> None:
-        self.pieces_surface.fill((0, 0, 0, 0))
+        black_back_rank = (
+            "black_rook",
+            "black_knight",
+            "black_bishop",
+            "black_queen",
+            "black_king",
+            "black_bishop",
+            "black_knight",
+            "black_rook",
+        )
+
+        white_back_rank = (
+            "white_rook",
+            "white_knight",
+            "white_bishop",
+            "white_queen",
+            "white_king",
+            "white_bishop",
+            "white_knight",
+            "white_rook",
+        )
 
         if self.player_side == "black":
             black_back_row = 7
@@ -694,6 +713,13 @@ class ChessBoard:
         for col in range(config.BOARD_SIZE):
             self.piece_renderer.draw_piece(
                 self.pieces_surface,
+                black_back_rank[col],
+                black_back_row,
+                col,
+            )
+
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
                 "black_pawn",
                 black_pawn_row,
                 col,
@@ -701,23 +727,15 @@ class ChessBoard:
 
             self.piece_renderer.draw_piece(
                 self.pieces_surface,
+                white_back_rank[col],
+                white_back_row,
+                col,
+            )
+
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
                 "white_pawn",
                 white_pawn_row,
-                col,
-            )
-
-        for col in (0, 7):
-            self.piece_renderer.draw_piece(
-                self.pieces_surface,
-                "black_rook",
-                black_back_row,
-                col,
-            )
-
-            self.piece_renderer.draw_piece(
-                self.pieces_surface,
-                "white_rook",
-                white_back_row,
                 col,
             )
 
