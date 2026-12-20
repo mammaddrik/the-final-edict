@@ -8,6 +8,9 @@ import pygame
 from the_final_edict.config import colors
 from the_final_edict.game.chess.board import board_config as config
 from the_final_edict.game.chess.board.square import Square
+from the_final_edict.game.chess.pieces.piece_renderer import (
+    PieceRenderer,
+)
 
 
 @dataclass
@@ -39,7 +42,7 @@ class ChessBoard:
         self.elapsed = 0.0
 
         # Board fade
-        self.fade_duration = 3.0
+        self.fade_duration = 7.0
         self.board_alpha = 0
 
         # Board layout
@@ -80,6 +83,18 @@ class ChessBoard:
         self._create_board_surface()
         self._create_earth_border()
         self._create_dust_particles()
+
+        # Chess pieces
+        self.piece_renderer = PieceRenderer(
+            self.square_size,
+        )
+
+        self.pieces_surface = pygame.Surface(
+            self.board_rect.size,
+            pygame.SRCALPHA,
+        )
+
+        self._create_initial_pieces()
 
     # ==================================================
     # BOARD LAYOUT
@@ -202,7 +217,6 @@ class ChessBoard:
             (texture_width, texture_height),
         )
 
-        # Base soil variation
         for y in range(texture_height):
             for x in range(texture_width):
                 variation = rng.randint(
@@ -220,7 +234,6 @@ class ChessBoard:
 
         pixel_count = texture_width * texture_height
 
-        # Soil details
         for _ in range(
             int(pixel_count * config.SOIL_DENSITY)
         ):
@@ -237,7 +250,6 @@ class ChessBoard:
                 ),
             )
 
-        # Gravel
         gravel_count = int(
             pixel_count * config.GRAVEL_DENSITY
         )
@@ -251,7 +263,6 @@ class ChessBoard:
                 rng.choice(config.GRAVEL_COLORS),
             )
 
-        # Ash
         ash_count = int(
             pixel_count * config.ASH_DENSITY
         )
@@ -361,17 +372,8 @@ class ChessBoard:
             config.TERRAIN_SEED + 2500
         )
 
-        outer_rect = pygame.Rect(
-            0,
-            0,
-            width,
-            height,
-        )
-
-        # Build a rough polygon around the board.
         points: list[tuple[int, int]] = []
 
-        # Top edge
         for x in range(0, width + 1, 12):
             points.append(
                 (
@@ -380,7 +382,6 @@ class ChessBoard:
                 )
             )
 
-        # Right edge
         for y in range(0, height + 1, 12):
             points.append(
                 (
@@ -389,7 +390,6 @@ class ChessBoard:
                 )
             )
 
-        # Bottom edge
         for x in range(width, -1, -12):
             points.append(
                 (
@@ -398,7 +398,6 @@ class ChessBoard:
                 )
             )
 
-        # Left edge
         for y in range(height, -1, -12):
             points.append(
                 (
@@ -407,14 +406,12 @@ class ChessBoard:
                 )
             )
 
-        # Main earth body
         pygame.draw.polygon(
             self.border_surface,
             colors.BURNT_UMBER,
             points,
         )
 
-        # Remove the center so the chessboard remains visible.
         inner_rect = pygame.Rect(
             border,
             border,
@@ -428,7 +425,6 @@ class ChessBoard:
             inner_rect,
         )
 
-        # Soil fragments and stones
         soil_colors = (
             colors.BURNT_ASH,
             colors.DUSTY_TAN,
@@ -453,7 +449,6 @@ class ChessBoard:
                 (x, y, size, size),
             )
 
-        # Larger broken stones
         for _ in range(35):
             x = rng.randrange(width)
             y = rng.randrange(height)
@@ -476,7 +471,6 @@ class ChessBoard:
                 (x, y, stone_width, stone_height),
             )
 
-        # Small cracks in the earth border
         for _ in range(28):
             x = rng.randrange(width)
             y = rng.randrange(height)
@@ -484,7 +478,7 @@ class ChessBoard:
             if inner_rect.collidepoint(x, y):
                 continue
 
-            points = [(x, y)]
+            crack_points = [(x, y)]
 
             current_x = x
             current_y = y
@@ -493,7 +487,7 @@ class ChessBoard:
                 current_x += rng.randint(-5, 5)
                 current_y += rng.randint(-5, 5)
 
-                points.append(
+                crack_points.append(
                     (current_x, current_y)
                 )
 
@@ -501,7 +495,7 @@ class ChessBoard:
                 self.border_surface,
                 colors.BURNT_ASH,
                 False,
-                points,
+                crack_points,
                 1,
             )
 
@@ -531,7 +525,6 @@ class ChessBoard:
 
         local_center = (radius + 2, radius + 2)
 
-        # Soft circular red glow
         for layer in range(36, 0, -1):
             layer_radius = int(
                 radius * layer / 36
@@ -551,7 +544,6 @@ class ChessBoard:
                 layer_radius,
             )
 
-        # Subtle inner atmosphere
         pygame.draw.circle(
             aura_surface,
             (
@@ -682,6 +674,54 @@ class ChessBoard:
         )
 
     # ==================================================
+    # CHESS PIECES
+    # ==================================================
+
+    def _create_initial_pieces(self) -> None:
+        self.pieces_surface.fill((0, 0, 0, 0))
+
+        if self.player_side == "black":
+            black_back_row = 7
+            black_pawn_row = 6
+            white_back_row = 0
+            white_pawn_row = 1
+        else:
+            black_back_row = 0
+            black_pawn_row = 1
+            white_back_row = 7
+            white_pawn_row = 6
+
+        for col in range(config.BOARD_SIZE):
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
+                "black_pawn",
+                black_pawn_row,
+                col,
+            )
+
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
+                "white_pawn",
+                white_pawn_row,
+                col,
+            )
+
+        for col in (0, 7):
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
+                "black_rook",
+                black_back_row,
+                col,
+            )
+
+            self.piece_renderer.draw_piece(
+                self.pieces_surface,
+                "white_rook",
+                white_back_row,
+                col,
+            )
+
+    # ==================================================
     # UPDATE
     # ==================================================
 
@@ -727,5 +767,15 @@ class ChessBoard:
 
         self.screen.blit(
             self.board_surface,
+            self.board_rect.topleft,
+        )
+
+        # 5. Chess pieces
+        self.pieces_surface.set_alpha(
+            self.board_alpha,
+        )
+
+        self.screen.blit(
+            self.pieces_surface,
             self.board_rect.topleft,
         )
