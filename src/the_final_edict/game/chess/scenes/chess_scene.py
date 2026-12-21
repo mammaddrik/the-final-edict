@@ -46,8 +46,14 @@ class ChessScene(BaseScene):
         self.dialogue_started = True
 
     def handle_event(self, event: pygame.event.Event) -> None:
-        if self.dialogue_box is not None:
+        if self.dialogue_box is None:
+            return
+
+        if not self.dialogue_box.finished:
             self.dialogue_box.handle_event(event)
+            return
+
+        self.chessboard.handle_event(event)
 
     def update(self, delta_time: float) -> None:
         self.chessboard.update(delta_time)

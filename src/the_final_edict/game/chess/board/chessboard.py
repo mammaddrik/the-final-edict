@@ -8,6 +8,11 @@ import pygame
 from the_final_edict.config import colors
 from the_final_edict.game.chess.board import board_config as config
 from the_final_edict.game.chess.board.square import Square
+from the_final_edict.game.chess.engine.game_state import GameState
+from the_final_edict.game.chess.engine.move import Move
+from the_final_edict.game.chess.engine.rules import Rules
+from the_final_edict.game.chess.pieces.base_piece import BasePiece
+from the_final_edict.game.chess.pieces.piece_config import PieceColor
 from the_final_edict.game.chess.pieces.piece_renderer import (
     PieceRenderer,
 )
@@ -84,7 +89,22 @@ class ChessBoard:
         self._create_earth_border()
         self._create_dust_particles()
 
-        # Chess pieces
+        # Chess engine
+        self.game_state = GameState()
+
+        self.game_state.current_turn = (
+            PieceColor.BLACK
+            if player_side == "black"
+            else PieceColor.WHITE
+        )
+
+        self.rules = Rules(self.game_state)
+
+        # Piece selection
+        self.selected_piece: BasePiece | None = None
+        self.legal_moves: list[Move] = []
+
+        # Chess piece images
         self.piece_renderer = PieceRenderer(
             self.square_size,
         )
@@ -93,8 +113,6 @@ class ChessBoard:
             self.board_rect.size,
             pygame.SRCALPHA,
         )
-
-        self._create_initial_pieces()
 
     # ==================================================
     # BOARD LAYOUT
@@ -673,69 +691,207 @@ class ChessBoard:
         )
 
     # ==================================================
+    # BOARD COORDINATES
+    # ==================================================
+
+    def _display_to_logical(
+        self,
+        row: int,
+        col: int,
+    ) -> tuple[int, int]:
+        if self.player_side == "black":
+            return config.BOARD_SIZE - 1 - row, col
+
+        return row, col
+
+    def _logical_to_display(
+        self,
+        row: int,
+        col: int,
+    ) -> tuple[int, int]:
+        if self.player_side == "black":
+            return config.BOARD_SIZE - 1 - row, col
+
+        return row, col
+
+    def _get_square_from_mouse(
+        self,
+        position: tuple[int, int],
+    ) -> tuple[int, int] | None:
+        if not self.board_rect.collidepoint(position):
+            return None
+
+        local_x = position[0] - self.board_rect.x
+        local_y = position[1] - self.board_rect.y
+
+        col = local_x // self.square_size
+        row = local_y // self.square_size
+
+        if not (
+            0 <= row < config.BOARD_SIZE
+            and 0 <= col < config.BOARD_SIZE
+        ):
+            return None
+
+        return int(row), int(col)
+
+    # ==================================================
+    # PIECE SELECTION
+    # ==================================================
+
+    def handle_event(
+        self,
+        event: pygame.event.Event,
+    ) -> None:
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.clear_selection()
+
+            return
+
+        if (
+            event.type != pygame.MOUSEBUTTONDOWN
+            or event.button != 1
+        ):
+            return
+
+        display_position = self._get_square_from_mouse(
+            event.pos,
+        )
+
+        if display_position is None:
+            self.clear_selection()
+            return
+
+        logical_position = self._display_to_logical(
+            *display_position,
+        )
+
+        clicked_piece = self.game_state.get_piece(
+            logical_position,
+        )
+
+        if clicked_piece is None:
+            self.clear_selection()
+            return
+
+        if clicked_piece.color != self.game_state.current_turn:
+            self.clear_selection()
+            return
+
+        if clicked_piece is self.selected_piece:
+            self.clear_selection()
+            return
+
+        self.select_piece(clicked_piece)
+
+    def select_piece(
+        self,
+        piece: BasePiece,
+    ) -> None:
+        self.selected_piece = piece
+
+        self.legal_moves = self.rules.get_legal_moves(
+            piece,
+        )
+
+    def clear_selection(self) -> None:
+        self.selected_piece = None
+        self.legal_moves.clear()
+
+    # ==================================================
+    # SELECTION HIGHLIGHTS
+    # ==================================================
+
+    def _draw_selection(self) -> None:
+        if (
+            self.selected_piece is None
+            or self.board_alpha <= 0
+        ):
+            return
+
+        overlay = pygame.Surface(
+            self.board_rect.size,
+            pygame.SRCALPHA,
+        )
+
+        selected_row, selected_col = (
+            self._logical_to_display(
+                self.selected_piece.row,
+                self.selected_piece.col,
+            )
+        )
+
+        selected_rect = pygame.Rect(
+            selected_col * self.square_size,
+            selected_row * self.square_size,
+            self.square_size,
+            self.square_size,
+        )
+
+        pygame.draw.rect(
+            overlay,
+            (190, 145, 75, 85),
+            selected_rect,
+        )
+
+        for move in self.legal_moves:
+            row, col = self._logical_to_display(
+                *move.end,
+            )
+
+            center = (
+                col * self.square_size
+                + self.square_size // 2,
+                row * self.square_size
+                + self.square_size // 2,
+            )
+
+            if move.is_capture:
+                pygame.draw.circle(
+                    overlay,
+                    (180, 45, 40, 175),
+                    center,
+                    self.square_size // 2 - 5,
+                    width=4,
+                )
+            else:
+                pygame.draw.circle(
+                    overlay,
+                    (205, 175, 110, 145),
+                    center,
+                    max(5, self.square_size // 10),
+                )
+
+        overlay.set_alpha(self.board_alpha)
+
+        self.screen.blit(
+            overlay,
+            self.board_rect.topleft,
+        )
+
+    # ==================================================
     # CHESS PIECES
     # ==================================================
 
-    def _create_initial_pieces(self) -> None:
-        black_back_rank = (
-            "black_rook",
-            "black_knight",
-            "black_bishop",
-            "black_queen",
-            "black_king",
-            "black_bishop",
-            "black_knight",
-            "black_rook",
-        )
+    def _render_pieces(self) -> None:
+        self.pieces_surface.fill((0, 0, 0, 0))
 
-        white_back_rank = (
-            "white_rook",
-            "white_knight",
-            "white_bishop",
-            "white_queen",
-            "white_king",
-            "white_bishop",
-            "white_knight",
-            "white_rook",
-        )
+        for piece in self.game_state.get_pieces():
+            row, col = self._logical_to_display(
+                piece.row,
+                piece.col,
+            )
 
-        if self.player_side == "black":
-            black_back_row = 7
-            black_pawn_row = 6
-            white_back_row = 0
-            white_pawn_row = 1
-        else:
-            black_back_row = 0
-            black_pawn_row = 1
-            white_back_row = 7
-            white_pawn_row = 6
-
-        for col in range(config.BOARD_SIZE):
-            self.piece_renderer.draw_piece(
-                self.pieces_surface,
-                black_back_rank[col],
-                black_back_row,
-                col,
+            image_key = (
+                f"{piece.color.value}_"
+                f"{piece.piece_type.value}"
             )
 
             self.piece_renderer.draw_piece(
                 self.pieces_surface,
-                "black_pawn",
-                black_pawn_row,
-                col,
-            )
-
-            self.piece_renderer.draw_piece(
-                self.pieces_surface,
-                white_back_rank[col],
-                white_back_row,
-                col,
-            )
-
-            self.piece_renderer.draw_piece(
-                self.pieces_surface,
-                "white_pawn",
-                white_pawn_row,
+                image_key,
+                row,
                 col,
             )
 
@@ -788,7 +944,12 @@ class ChessBoard:
             self.board_rect.topleft,
         )
 
-        # 5. Chess pieces
+        # 5. Selection highlights
+        self._draw_selection()
+
+        # 6. Chess pieces
+        self._render_pieces()
+
         self.pieces_surface.set_alpha(
             self.board_alpha,
         )

@@ -1,4 +1,6 @@
 
+from typing import TYPE_CHECKING
+
 from collections.abc import Sequence
 
 from the_final_edict.game.chess.pieces.base_piece import BasePiece
