@@ -21,7 +21,7 @@ class GameState:
     def __init__(self) -> None:
         self.board: Board = self._create_initial_board()
 
-        self.current_turn = PieceColor.WHITE
+        self.current_turn: PieceColor = PieceColor.WHITE
 
         self.move_history: list[Move] = []
 
@@ -112,42 +112,46 @@ class GameState:
         return pieces
 
     def apply_move(self, move: Move) -> None:
-        start_row, start_col = move.start
-        end_row, end_col = move.end
+        from the_final_edict.game.chess.engine.rules import Rules
 
-        if not BasePiece.is_inside_board(start_row, start_col):
-            raise ValueError("Move starts outside the board.")
+        if move.move_type not in (
+            MoveType.NORMAL,
+            MoveType.CAPTURE,
+        ):
+            raise ValueError(
+                "Special moves are not supported yet."
+            )
 
-        if not BasePiece.is_inside_board(end_row, end_col):
-            raise ValueError("Move ends outside the board.")
-
-        if move.start == move.end:
-            raise ValueError("Start and end positions must differ.")
-
-        piece = self.board[start_row][start_col]
+        piece = self.get_piece(move.start)
 
         if piece is None or piece is not move.piece:
-            raise ValueError("The moving piece is not at the start position.")
+            raise ValueError(
+                "The moving piece is not at the start position."
+            )
 
         if piece.color != self.current_turn:
-            raise ValueError("It is not this piece's turn.")
+            raise ValueError(
+                "It is not this piece's turn."
+            )
 
-        target_piece = self.board[end_row][end_col]
+        rules = Rules(self)
 
-        if target_piece is not move.captured_piece:
-            raise ValueError("Captured piece does not match the board.")
+        legal_move = next(
+            (
+                candidate
+                for candidate in rules.get_legal_moves(piece)
+                if candidate.end == move.end
+            ),
+            None,
+        )
 
-        if (
-            target_piece is not None
-            and target_piece.color == piece.color
-        ):
-            raise ValueError("Cannot capture a piece of the same color.")
+        if legal_move is None:
+            raise ValueError("Illegal move.")
 
-        if move.move_type == MoveType.CAPTURE and target_piece is None:
-            raise ValueError("Capture move requires a target piece.")
+        start_row, start_col = legal_move.start
+        end_row, end_col = legal_move.end
 
-        if move.move_type == MoveType.NORMAL and target_piece is not None:
-            raise ValueError("Normal move cannot capture a piece.")
+        captured_piece = legal_move.captured_piece
 
         # Update board positions.
         self.board[start_row][start_col] = None
@@ -155,21 +159,39 @@ class GameState:
 
         piece.move_to(end_row, end_col)
 
-        if target_piece is not None:
-            self.captured_pieces[target_piece.color].append(
-                target_piece
+        # Record captured piece.
+        if captured_piece is not None:
+            self.captured_pieces[captured_piece.color].append(
+                captured_piece
             )
 
-        self.move_history.append(move)
+        # Record the validated move.
+        self.move_history.append(legal_move)
 
+        # Switch player turn.
         self.current_turn = (
             PieceColor.BLACK
             if self.current_turn == PieceColor.WHITE
             else PieceColor.WHITE
         )
 
+    def is_in_check(self, color: PieceColor) -> bool:
+        from the_final_edict.game.chess.engine.rules import Rules
+
+        return Rules(self).is_in_check(color)
+
+    def is_checkmate(self, color: PieceColor) -> bool:
+        from the_final_edict.game.chess.engine.rules import Rules
+
+        return Rules(self).is_checkmate(color)
+
+    def is_stalemate(self, color: PieceColor) -> bool:
+        from the_final_edict.game.chess.engine.rules import Rules
+
+        return Rules(self).is_stalemate(color)
+
     def is_game_over(self) -> bool:
-        return not any(
-            piece.piece_type.value == "king"
-            for piece in self.get_pieces()
+        return (
+            self.is_checkmate(self.current_turn)
+            or self.is_stalemate(self.current_turn)
         )
