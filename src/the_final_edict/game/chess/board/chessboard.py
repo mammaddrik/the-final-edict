@@ -767,6 +767,11 @@ class ChessBoard:
             *display_position,
         )
 
+        # Try to move the selected piece first.
+        if self.selected_piece is not None:
+            if self.move_selected_piece(logical_position):
+                return
+
         clicked_piece = self.game_state.get_piece(
             logical_position,
         )
@@ -798,6 +803,35 @@ class ChessBoard:
     def clear_selection(self) -> None:
         self.selected_piece = None
         self.legal_moves.clear()
+
+    # ==================================================
+    # PIECE MOVEMENT
+    # ==================================================
+
+    def move_selected_piece(
+        self,
+        destination: tuple[int, int],
+    ) -> bool:
+        if self.selected_piece is None:
+            return False
+
+        move = next(
+            (
+                candidate
+                for candidate in self.legal_moves
+                if candidate.end == destination
+            ),
+            None,
+        )
+
+        if move is None:
+            return False
+
+        self.game_state.apply_move(move)
+
+        self.clear_selection()
+
+        return True
 
     # ==================================================
     # SELECTION HIGHLIGHTS
