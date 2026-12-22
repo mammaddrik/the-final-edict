@@ -30,6 +30,13 @@ class DustParticle:
     phase: float
 
 
+@dataclass
+class PieceAnimation:
+    move: Move
+    duration: float
+    elapsed: float = 0.0
+
+
 class ChessBoard:
     def __init__(
         self,
@@ -46,29 +53,52 @@ class ChessBoard:
 
         self.elapsed = 0.0
 
-        # Board fade
+        # ==================================================
+        # BOARD FADE
+        # ==================================================
+
         self.fade_duration = 7.0
         self.board_alpha = 0
 
-        # Board layout
+        self.fade_start_alpha = 0
+        self.fade_target_alpha = 255
+        self.fade_elapsed = 0.0
+        self.fade_active = True
+
+        # ==================================================
+        # BOARD LAYOUT
+        # ==================================================
+
         self.square_size = 0
         self.board_rect = pygame.Rect(0, 0, 0, 0)
 
         self.squares: list[Square] = []
         self.board_surface: pygame.Surface | None = None
 
-        self.random = random.Random(config.TERRAIN_SEED)
+        self.random = random.Random(
+            config.TERRAIN_SEED
+        )
 
-        # Aura animation
+        # ==================================================
+        # AURA ANIMATION
+        # ==================================================
+
         self.aura_speed = 0.85
         self.aura_intensity = 1.0
 
-        # Irregular soil border
+        # ==================================================
+        # EARTH BORDER
+        # ==================================================
+
         self.border_size = 24
+
         self.border_surface: pygame.Surface | None = None
         self.border_position = (0, 0)
 
-        # Dust
+        # ==================================================
+        # DUST
+        # ==================================================
+
         self.dust_particles: list[DustParticle] = []
         self.dust_count = 240
 
@@ -83,13 +113,26 @@ class ChessBoard:
             colors.DUSTY_TAN,
         )
 
+        # ==================================================
+        # CREATE VISUAL ELEMENTS
+        # ==================================================
+
         self._calculate_layout()
         self._create_squares()
         self._create_board_surface()
         self._create_earth_border()
         self._create_dust_particles()
 
-        # Chess engine
+        # This surface contains the complete rendered scene.
+        self.render_surface = pygame.Surface(
+            self.screen.get_size(),
+            pygame.SRCALPHA,
+        )
+
+        # ==================================================
+        # CHESS ENGINE
+        # ==================================================
+
         self.game_state = GameState()
 
         self.game_state.current_turn = (
@@ -100,11 +143,17 @@ class ChessBoard:
 
         self.rules = Rules(self.game_state)
 
-        # Piece selection
+        # ==================================================
+        # PIECE SELECTION
+        # ==================================================
+
         self.selected_piece: BasePiece | None = None
         self.legal_moves: list[Move] = []
 
-        # Chess piece images
+        # ==================================================
+        # PIECE RENDERER
+        # ==================================================
+
         self.piece_renderer = PieceRenderer(
             self.square_size,
         )
@@ -113,6 +162,115 @@ class ChessBoard:
             self.board_rect.size,
             pygame.SRCALPHA,
         )
+
+        # ==================================================
+        # PIECE ANIMATION
+        # ==================================================
+
+        self.piece_animation: PieceAnimation | None = None
+
+    # ==================================================
+    # FADE CONTROL
+    # ==================================================
+
+    @property
+    def is_fading(self) -> bool:
+        return self.fade_active
+
+    @property
+    def is_fully_visible(self) -> bool:
+        return (
+            not self.fade_active
+            and self.board_alpha >= 255
+        )
+
+    @property
+    def is_fully_hidden(self) -> bool:
+        return (
+            not self.fade_active
+            and self.board_alpha <= 0
+        )
+
+    def fade_to(
+        self,
+        target_alpha: int,
+        duration: float,
+    ) -> None:
+        target_alpha = max(
+            0,
+            min(255, target_alpha),
+        )
+
+        self.fade_start_alpha = self.board_alpha
+        self.fade_target_alpha = target_alpha
+        self.fade_elapsed = 0.0
+
+        self.fade_duration = max(
+            0.001,
+            duration,
+        )
+
+        self.fade_active = True
+
+    def fade_out(
+        self,
+        duration: float = 1.5,
+    ) -> None:
+        self.fade_to(0, duration)
+
+    def fade_in(
+        self,
+        duration: float = 1.5,
+    ) -> None:
+        self.fade_to(255, duration)
+
+    def start_fade_out(
+        self,
+        duration: float = 1.5,
+    ) -> None:
+        self.fade_out(duration)
+
+
+    def start_fade_in(
+        self,
+        duration: float = 1.5,
+    ) -> None:
+        self.fade_in(duration)
+
+    def _update_fade(
+        self,
+        delta_time: float,
+    ) -> None:
+        if not self.fade_active:
+            return
+
+        self.fade_elapsed += delta_time
+
+        progress = min(
+            self.fade_elapsed / self.fade_duration,
+            1.0,
+        )
+
+        # Smooth easing.
+        eased_progress = (
+            progress
+            * progress
+            * (3.0 - 2.0 * progress)
+        )
+
+        difference = (
+            self.fade_target_alpha
+            - self.fade_start_alpha
+        )
+
+        self.board_alpha = round(
+            self.fade_start_alpha
+            + difference * eased_progress
+        )
+
+        if progress >= 1.0:
+            self.board_alpha = self.fade_target_alpha
+            self.fade_active = False
 
     # ==================================================
     # BOARD LAYOUT
@@ -373,6 +531,7 @@ class ChessBoard:
 
     def _create_earth_border(self) -> None:
         border = self.border_size
+
         width = self.board_rect.width + border * 2
         height = self.board_rect.height + border * 2
 
@@ -523,15 +682,19 @@ class ChessBoard:
 
     def _draw_aura(self) -> None:
         pulse = (
-            math.sin(self.elapsed * 0.75) + 1.0
+            math.sin(
+                self.elapsed * self.aura_speed
+            ) + 1.0
         ) / 2.0
 
-        intensity = 0.8 + pulse * 0.2
+        intensity = (
+            self.aura_intensity
+            * (0.8 + pulse * 0.2)
+        )
 
         radius = int(
-            self.board_rect.width * (
-                0.72 + pulse * 0.055
-            )
+            self.board_rect.width
+            * (0.72 + pulse * 0.055)
         )
 
         center = self.board_rect.center
@@ -541,7 +704,10 @@ class ChessBoard:
             pygame.SRCALPHA,
         )
 
-        local_center = (radius + 2, radius + 2)
+        local_center = (
+            radius + 2,
+            radius + 2,
+        )
 
         for layer in range(36, 0, -1):
             layer_radius = int(
@@ -743,6 +909,13 @@ class ChessBoard:
         self,
         event: pygame.event.Event,
     ) -> None:
+        if (
+            self.fade_active
+            or self.board_alpha < 255
+            or self.piece_animation is not None
+        ):
+            return
+
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.clear_selection()
@@ -767,7 +940,6 @@ class ChessBoard:
             *display_position,
         )
 
-        # Try to move the selected piece first.
         if self.selected_piece is not None:
             if self.move_selected_piece(logical_position):
                 return
@@ -834,14 +1006,144 @@ class ChessBoard:
         return True
 
     # ==================================================
+    # CINEMATIC PIECE ANIMATION
+    # ==================================================
+
+    def animate_move(
+        self,
+        start: tuple[int, int],
+        end: tuple[int, int],
+        duration: float = 1.2,
+    ) -> bool:
+        if self.piece_animation is not None:
+            return False
+
+        piece = self.game_state.get_piece(start)
+
+        if piece is None:
+            return False
+
+        if piece.color != self.game_state.current_turn:
+            return False
+
+        legal_moves = self.rules.get_legal_moves(piece)
+
+        move = next(
+            (
+                candidate
+                for candidate in legal_moves
+                if candidate.end == end
+            ),
+            None,
+        )
+
+        if move is None:
+            return False
+
+        self.clear_selection()
+
+        self.piece_animation = PieceAnimation(
+            move=move,
+            duration=max(0.001, duration),
+        )
+
+        return True
+
+    def _update_piece_animation(
+        self,
+        delta_time: float,
+    ) -> None:
+        animation = self.piece_animation
+
+        if animation is None:
+            return
+
+        animation.elapsed += delta_time
+
+        if animation.elapsed < animation.duration:
+            return
+
+        # Apply the real chess move after animation.
+        self.game_state.apply_move(animation.move)
+
+        self.piece_animation = None
+
+    def _draw_animated_piece(self) -> None:
+        animation = self.piece_animation
+
+        if animation is None:
+            return
+
+        move = animation.move
+
+        progress = min(
+            animation.elapsed / animation.duration,
+            1.0,
+        )
+
+        # Smooth movement.
+        progress = (
+            progress
+            * progress
+            * (3.0 - 2.0 * progress)
+        )
+
+        start_row, start_col = self._logical_to_display(
+            *move.start,
+        )
+
+        end_row, end_col = self._logical_to_display(
+            *move.end,
+        )
+
+        current_row = (
+            start_row
+            + (end_row - start_row) * progress
+        )
+
+        current_col = (
+            start_col
+            + (end_col - start_col) * progress
+        )
+
+        image_key = (
+            f"{move.piece.color.value}_"
+            f"{move.piece.piece_type.value}"
+        )
+
+        image = self.piece_renderer.images.get(
+            image_key,
+        )
+
+        if image is None:
+            return
+
+        center = (
+            round(
+                current_col * self.square_size
+                + self.square_size / 2
+            ),
+            round(
+                current_row * self.square_size
+                + self.square_size / 2
+            ),
+        )
+
+        image_rect = image.get_rect(
+            center=center,
+        )
+
+        self.pieces_surface.blit(
+            image,
+            image_rect,
+        )
+
+    # ==================================================
     # SELECTION HIGHLIGHTS
     # ==================================================
 
     def _draw_selection(self) -> None:
-        if (
-            self.selected_piece is None
-            or self.board_alpha <= 0
-        ):
+        if self.selected_piece is None:
             return
 
         overlay = pygame.Surface(
@@ -897,8 +1199,6 @@ class ChessBoard:
                     max(5, self.square_size // 10),
                 )
 
-        overlay.set_alpha(self.board_alpha)
-
         self.screen.blit(
             overlay,
             self.board_rect.topleft,
@@ -911,7 +1211,16 @@ class ChessBoard:
     def _render_pieces(self) -> None:
         self.pieces_surface.fill((0, 0, 0, 0))
 
+        animated_piece = None
+
+        if self.piece_animation is not None:
+            animated_piece = self.piece_animation.move.piece
+
         for piece in self.game_state.get_pieces():
+            # Do not draw the animated piece at its old position.
+            if piece is animated_piece:
+                continue
+
             row, col = self._logical_to_display(
                 piece.row,
                 piece.col,
@@ -929,6 +1238,8 @@ class ChessBoard:
                 col,
             )
 
+        self._draw_animated_piece()
+
     # ==================================================
     # UPDATE
     # ==================================================
@@ -936,59 +1247,66 @@ class ChessBoard:
     def update(self, delta_time: float) -> None:
         self.elapsed += delta_time
 
-        progress = min(
-            self.elapsed / self.fade_duration,
-            1.0,
-        )
-
-        self.board_alpha = round(
-            progress * 255
-        )
-
+        self._update_fade(delta_time)
         self._update_dust(delta_time)
+        self._update_piece_animation(delta_time)
 
     # ==================================================
     # DRAW
     # ==================================================
 
     def draw(self) -> None:
-        # 1. Breathing flame behind everything
-        self._draw_aura()
-
-        # 2. Rising dust
-        self._draw_dust()
-
-        # 3. Rough soil around the board
-        if self.border_surface is not None:
-            self.screen.blit(
-                self.border_surface,
-                self.border_position,
-            )
-
-        # 4. Chessboard
-        if self.board_surface is None:
+        if self.board_alpha <= 0:
             return
 
-        self.board_surface.set_alpha(
+        # Render the entire chess scene into one surface.
+        self.render_surface.fill((0, 0, 0, 0))
+
+        original_screen = self.screen
+
+        try:
+            self.screen = self.render_surface
+
+            # 1. Breathing flame behind everything.
+            self._draw_aura()
+
+            # 2. Rising dust.
+            self._draw_dust()
+
+            # 3. Rough soil around the board.
+            if self.border_surface is not None:
+                self.screen.blit(
+                    self.border_surface,
+                    self.border_position,
+                )
+
+            # 4. Chessboard.
+            if self.board_surface is not None:
+                self.screen.blit(
+                    self.board_surface,
+                    self.board_rect.topleft,
+                )
+
+            # 5. Selection highlights.
+            self._draw_selection()
+
+            # 6. Chess pieces.
+            self._render_pieces()
+
+            self.screen.blit(
+                self.pieces_surface,
+                self.board_rect.topleft,
+            )
+
+        finally:
+            self.screen = original_screen
+
+        # Fade the complete scene, including aura and particles.
+        self.render_surface.set_alpha(
             self.board_alpha,
         )
 
         self.screen.blit(
-            self.board_surface,
-            self.board_rect.topleft,
-        )
-
-        # 5. Selection highlights
-        self._draw_selection()
-
-        # 6. Chess pieces
-        self._render_pieces()
-
-        self.pieces_surface.set_alpha(
-            self.board_alpha,
-        )
-
-        self.screen.blit(
-            self.pieces_surface,
-            self.board_rect.topleft,
+            self.render_surface,
+            (0, 0),
         )
