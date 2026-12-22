@@ -84,6 +84,47 @@ class GameState:
 
         return board
 
+    def setup_cinematic_position(self) -> None:
+        """Prepare the three-piece checkmate cinematic position."""
+
+        self.board = self._create_empty_board()
+
+        # Black king: a8
+        black_king = King(
+            PieceColor.BLACK,
+            0,
+            0,
+        )
+
+        # White king: c6
+        white_king = King(
+            PieceColor.WHITE,
+            2,
+            2,
+        )
+
+        # White queen: b6
+        white_queen = Queen(
+            PieceColor.WHITE,
+            2,
+            1,
+        )
+
+        self.board[0][0] = black_king
+        self.board[2][2] = white_king
+        self.board[2][1] = white_queen
+
+        # White makes the cinematic move.
+        self.current_turn = PieceColor.WHITE
+
+        # Reset previous game records.
+        self.move_history.clear()
+
+        self.captured_pieces = {
+            PieceColor.WHITE: [],
+            PieceColor.BLACK: [],
+        }
+
     def get_piece(
         self,
         position: Position,
